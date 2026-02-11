@@ -1,6 +1,6 @@
-package me.author.minecraftPluginTemplate.ui;
+package me.timwastaken.mobarmy.ui;
 
-import me.author.minecraftPluginTemplate.common.OptionalOnlinePlayer;
+import me.timwastaken.mobarmy.common.OptionalOnlinePlayer;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 

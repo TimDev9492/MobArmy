@@ -1,4 +1,4 @@
-package me.author.minecraftPluginTemplate.common;
+package me.timwastaken.mobarmy.common;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;

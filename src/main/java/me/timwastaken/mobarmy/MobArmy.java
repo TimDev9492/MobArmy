@@ -1,9 +1,9 @@
-package me.author.minecraftPluginTemplate;
+package me.timwastaken.mobarmy;
 
-import me.author.minecraftPluginTemplate.common.PluginResourceManager;
+import me.timwastaken.mobarmy.common.PluginResourceManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class MinecraftPluginTemplate extends JavaPlugin {
+public final class MobArmy extends JavaPlugin {
     private PluginResourceManager resourceManager;
 
     @Override
