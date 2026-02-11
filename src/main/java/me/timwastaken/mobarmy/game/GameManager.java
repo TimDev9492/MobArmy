@@ -62,4 +62,8 @@ public class GameManager {
     public List<EntitySnapshot> getCollectedMobs(UUID playerUUID) {
         return this.collectedMobs.getOrDefault(playerUUID, new ArrayList<>());
     }
+    
+    public MobArmy getPlugin() {
+        return plugin;
+    }
 }
