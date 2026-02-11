@@ -30,7 +30,7 @@ public class MobArmyCommand implements CommandExecutor {
 
         switch (args[0].toLowerCase()) {
             case "start":
-                handleStart(sender);
+                handleStart(sender, args);
                 break;
             case "stop":
                 handleStop(sender);
@@ -45,13 +45,23 @@ public class MobArmyCommand implements CommandExecutor {
         return true;
     }
 
-    private void handleStart(CommandSender sender) {
+    private void handleStart(CommandSender sender, String[] args) {
         if (!sender.hasPermission("mobarmy.admin")) {
             sender.sendMessage(ChatColor.RED + "No permission.");
             return;
         }
-        gameManager.startGame();
-        sender.sendMessage(ChatColor.GREEN + "Game started!");
+        
+        int duration = 90;
+        if (args.length > 1) {
+            try {
+                duration = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                sender.sendMessage(ChatColor.RED + "Invalid duration. Using default 90 minutes.");
+            }
+        }
+        
+        gameManager.startGame(duration);
+        sender.sendMessage(ChatColor.GREEN + "Game started! Phase 1 will last " + duration + " minutes.");
     }
 
     private void handleStop(CommandSender sender) {

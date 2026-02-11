@@ -20,15 +20,16 @@ public class KillingPhase extends GamePhase implements Listener {
 
     private BukkitRunnable timerTask;
     private int secondsRemaining;
-    private final int PHASE_DURATION_SECONDS = 90 * 60; // 90 minutes
+    private final int phaseDurationSeconds;
 
-    public KillingPhase(GameManager gameManager) {
+    public KillingPhase(GameManager gameManager, int durationMinutes) {
         super(gameManager);
+        this.phaseDurationSeconds = durationMinutes * 60;
     }
 
     @Override
     public void start() {
-        this.secondsRemaining = PHASE_DURATION_SECONDS;
+        this.secondsRemaining = phaseDurationSeconds;
         
         // Register listener
         gameManager.getPlugin().getServer().getPluginManager().registerEvents(this, gameManager.getPlugin());

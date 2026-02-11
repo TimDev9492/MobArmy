@@ -28,15 +28,19 @@ public class GameManager {
         this.collectedMobs = new HashMap<>();
     }
 
-    public void startGame() {
+    public void startGame(int durationMinutes) {
         if (this.currentState != GameState.WAITING) {
             return;
         }
         this.currentState = GameState.PHASE_1_KILLING;
         this.plugin.getLogger().info("Game started! Phase 1: Killing Phase.");
         
-        this.currentPhaseHandler = new KillingPhase(this);
+        this.currentPhaseHandler = new KillingPhase(this, durationMinutes);
         this.currentPhaseHandler.start();
+    }
+    
+    public void startGame() {
+        startGame(90); // Default to 90 minutes
     }
 
     public void stopGame() {
