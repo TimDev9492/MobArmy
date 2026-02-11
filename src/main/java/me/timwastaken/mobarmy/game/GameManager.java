@@ -1,6 +1,7 @@
 package me.timwastaken.mobarmy.game;
 
 import me.timwastaken.mobarmy.MobArmy;
+import me.timwastaken.mobarmy.arena.ArenaManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.EntitySnapshot;
 
@@ -12,11 +13,13 @@ import java.util.UUID;
 
 public class GameManager {
     private final MobArmy plugin;
+    private final ArenaManager arenaManager;
     private GameState currentState;
     private final Map<UUID, List<EntitySnapshot>> collectedMobs;
 
     public GameManager(MobArmy plugin) {
         this.plugin = plugin;
+        this.arenaManager = new ArenaManager(plugin);
         this.currentState = GameState.WAITING;
         this.collectedMobs = new HashMap<>();
     }
@@ -65,5 +68,9 @@ public class GameManager {
     
     public MobArmy getPlugin() {
         return plugin;
+    }
+
+    public ArenaManager getArenaManager() {
+        return arenaManager;
     }
 }
