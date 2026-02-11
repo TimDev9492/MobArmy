@@ -78,6 +78,10 @@ public class ArenaManager {
     public Arena getOrCreateArena(String id) {
         return arenas.computeIfAbsent(id, Arena::new);
     }
+    
+    public java.util.Set<String> getAllArenaIds() {
+        return arenas.keySet();
+    }
 
     private void saveLocation(ConfigurationSection section, Location loc) {
         if (loc == null) return;
