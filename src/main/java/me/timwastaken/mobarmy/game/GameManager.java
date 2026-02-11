@@ -2,6 +2,9 @@ package me.timwastaken.mobarmy.game;
 
 import me.timwastaken.mobarmy.MobArmy;
 import me.timwastaken.mobarmy.arena.ArenaManager;
+import me.timwastaken.mobarmy.phases.FightingPhase;
+import me.timwastaken.mobarmy.phases.GamePhase;
+import me.timwastaken.mobarmy.phases.KillingPhase;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.EntitySnapshot;
 
@@ -16,6 +19,7 @@ public class GameManager {
     private final ArenaManager arenaManager;
     private GameState currentState;
     private final Map<UUID, List<EntitySnapshot>> collectedMobs;
+    private GamePhase currentPhaseHandler;
 
     public GameManager(MobArmy plugin) {
         this.plugin = plugin;
@@ -31,24 +35,35 @@ public class GameManager {
         this.currentState = GameState.PHASE_1_KILLING;
         this.plugin.getLogger().info("Game started! Phase 1: Killing Phase.");
         
-        // TODO: Initialize Phase 1 logic (reset world, teleport players, start timer)
+        this.currentPhaseHandler = new KillingPhase(this);
+        this.currentPhaseHandler.start();
     }
 
     public void stopGame() {
         this.currentState = GameState.ENDING;
         this.plugin.getLogger().info("Game stopped.");
         
-        // TODO: Cleanup game (teleport players to spawn, clear data)
+        if (this.currentPhaseHandler != null) {
+            this.currentPhaseHandler.end();
+            this.currentPhaseHandler = null;
+        }
+        
         this.collectedMobs.clear();
         this.currentState = GameState.WAITING;
     }
 
     public void advancePhase() {
+        if (this.currentPhaseHandler != null) {
+            this.currentPhaseHandler.end();
+        }
+
         if (this.currentState == GameState.PHASE_1_KILLING) {
             this.currentState = GameState.PHASE_2_FIGHTING;
             this.plugin.getLogger().info("Phase 2 started! Fighting Phase.");
             
-            // TODO: Initialize Phase 2 logic (teleport to arenas, start wave spawning)
+            this.currentPhaseHandler = new FightingPhase(this);
+            this.currentPhaseHandler.start();
+            
         } else if (this.currentState == GameState.PHASE_2_FIGHTING) {
             stopGame();
         }
