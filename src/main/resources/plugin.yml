@@ -15,3 +15,10 @@ expose:
   - version
   - api-version
   - compiled-version
+
+commands:
+  mobarmy:
+    description: Main command for the MobArmy minigame
+    usage: /mobarmy <start|stop|setarena>
+    permission: mobarmy.admin
+    permission-message: You do not have permission to use this command.
