@@ -1,37 +1,70 @@
-# Minecraft Plugin Template
+# MobArmy - Minecraft Minigame
+
+**MobArmy** is a two-phase Minecraft minigame where players build an army of mobs by killing them in survival mode, and then face off against the armies of other players in a gauntlet-style arena fight.
 
 ---
 
-This repository serves as a template for developing
-plugins for Minecraft. It includes useful helper scripts
-for streamlining the version management as well as basic
-setup code.
+## 🎮 Gameplay Overview
 
-## Features
-- Extract plugin information from the `plugin.yml` file
-- Include a github workflow for publishing compiled releases
-for different minecraft versions in the form of ready-to-use
-jar files
+### **Phase 1: The Killing Phase (Survival)**
+*   **Goal:** Collect as many powerful mobs as possible.
+*   **Mechanics:**
+    *   The game starts by resetting the world (time set to 0, players healed and fed).
+    *   Players have a set amount of time (default: 90 minutes) to play normal survival Minecraft.
+    *   **Every mob you kill is "captured"** into your personal army. This includes its type, equipment, and variant (e.g., baby zombies, armored skeletons).
+    *   A countdown timer is displayed in the Action Bar.
 
-## How to use
-Fork this repository and give it a name. After cloning the
-repository to your local machine, run the `bin/install.sh`
-script to change parameters such as:
-- plugin name
-- group name
-- spigot api version
+### **Phase 2: The Fighting Phase (Arena)**
+*   **Goal:** Survive the armies collected by your opponents.
+*   **Mechanics:**
+    *   When the timer ends, all players are teleported to their assigned **Arena**.
+    *   You will fight waves of mobs that were killed by **other players**.
+    *   The waves spawn in a steady stream to prevent server lag.
+    *   **Progression:** You fight one opponent's army at a time. Once you defeat Player A's army, you move on to Player B's army, and so on.
+    *   **Victory:** The player who defeats all opposing armies wins!
 
-After the modifications are done, the script automatically
-applies the required changes and does an initial commit to
-setup the project.
+---
 
-## Creating a release
-To create a release for a specific Minecraft version, use
-the `bin/release.sh` script. It will do the following steps:
-- Prompt you for the Minecraft version you want to compile
-the plugin for
-- Change to a new branch for that version and make the
-required adjustments to the files
-- Build the project to check for any errors
-- Create a commit with a tag that signals the github workflow
-to create a release from that branch
+## 🛠️ Setup & Commands
+
+### **Prerequisites**
+*   Server running **Spigot/Paper 1.21+**.
+
+### **Commands**
+All commands require the permission `mobarmy.admin`.
+
+| Command | Description |
+| :--- | :--- |
+| `/mobarmy start [minutes]` | Starts the game. Default duration is 90 minutes. |
+| `/mobarmy stop` | Forces the game to stop and resets state. |
+| `/mobarmy setarena <id> player` | Sets the **Player Spawn** for Arena `<id>` at your current location. |
+| `/mobarmy setarena <id> mob` | Sets the **Mob Spawn** for Arena `<id>` at your current location. |
+
+### **Configuration**
+Arenas are stored in individual files under `plugins/MobArmy/arenas/`.
+You can configure game settings in `config.yml`:
+
+```yaml
+game:
+  max-active-mobs: 20   # Maximum number of mobs allowed in an arena at once
+  spawn-rate-ticks: 20  # Delay (in ticks) between spawning individual mobs
+```
+
+---
+
+## 🚀 Installation
+
+1.  Download the latest release JAR.
+2.  Place it in your server's `plugins` folder.
+3.  Restart the server.
+4.  **Important:** Before starting a game, you must set up at least as many arenas as there are players!
+    *   Use `/mobarmy setarena 1 player` and `/mobarmy setarena 1 mob`.
+    *   Repeat for arena 2, 3, etc.
+
+## 🏗️ Development
+
+To build the project locally:
+```bash
+./gradlew build
+```
+The output JAR will be in `build/libs/`.
