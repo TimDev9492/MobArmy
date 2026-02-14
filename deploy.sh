@@ -18,6 +18,6 @@ EOF
 
 # reload the server
 echo "Reloading server..."
-ssh -i "$key_file" "$host" "screen -S \"$screen_session_name\" -p 0 -X stuff \"reload confirm\"\`echo -ne '\015'\`"
+ssh -i "$key_file" "$host" "screen -S \"$screen_session_name\" -p 0 -X stuff \"plugman reload MobArmy\"\`echo -ne '\015'\`"
 if [ $? -eq 1 ]; then echo "Failed to reload the server."; exit 0; fi
 echo "Success!"; exit 0
