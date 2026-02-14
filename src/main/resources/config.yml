@@ -1,0 +1,18 @@
+# MobArmy Configuration
+# Use this file to configure global game settings and arena worlds.
+
+game:
+  # Maximum number of mobs allowed in an arena session at once.
+  # Prevents server lag if a player has collected hundreds of mobs.
+  max-active-mobs: 20
+  
+  # Delay (in ticks) between spawning individual mobs in a wave.
+  # 20 ticks = 1 second.
+  spawn-rate-ticks: 20
+
+# Configure template worlds to be copied and loaded for arenas.
+# Format: "path/to/template": "target_world_name"
+# The path is relative to the server root directory.
+# The target world will be DELETED and recreated from the template on plugin load.
+template-worlds:
+  "template_worlds/arena_base": "arena"

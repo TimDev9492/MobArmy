@@ -34,4 +34,25 @@ public class Arena {
     public boolean isSetup() {
         return playerSpawn != null && mobSpawn != null;
     }
+
+    @Override
+    public String toString() {
+        return "Arena{" +
+                "id='" + id + '\'' +
+                ", playerSpawn=" + (playerSpawn != null
+                ? formatLocation(playerSpawn)
+                : "null") +
+                ", mobSpawn=" + (mobSpawn != null
+                ? formatLocation(mobSpawn)
+                : "null") +
+                '}';
+    }
+
+    private String formatLocation(Location loc) {
+        return String.format("%s (%d, %d, %d)",
+                loc.getWorld().getName(),
+                loc.getBlockX(),
+                loc.getBlockY(),
+                loc.getBlockZ());
+    }
 }

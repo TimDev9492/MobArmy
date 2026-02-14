@@ -67,6 +67,7 @@ public class FightingPhase extends GamePhase implements Listener {
 
             ArenaSession session = new ArenaSession(gameManager, p, arena, opponents);
             sessions.put(p.getUniqueId(), session);
+            gameManager.getPlugin().getServer().getPluginManager().registerEvents(session, gameManager.getPlugin());
             
             // Prep player
             p.setGameMode(GameMode.SURVIVAL);

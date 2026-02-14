@@ -11,6 +11,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 
 public class ArenaManager {
@@ -48,7 +49,8 @@ public class ArenaManager {
                 arenas.put(id, arena);
                 plugin.getLogger().info("Loaded arena: " + id);
             } else {
-                plugin.getLogger().warning("Arena " + id + " loaded but is missing spawn points!");
+                System.out.println(arena);
+                plugin.getLogger().warning("Arena " + id + " loaded but is missing spawn points or world not loaded!");
                 // Still add it so it can be fixed
                 arenas.put(id, arena);
             }
@@ -79,7 +81,7 @@ public class ArenaManager {
         return arenas.computeIfAbsent(id, Arena::new);
     }
     
-    public java.util.Set<String> getAllArenaIds() {
+    public Set<String> getAllArenaIds() {
         return arenas.keySet();
     }
 
@@ -99,7 +101,10 @@ public class ArenaManager {
         if (worldName == null) return null;
         
         World world = Bukkit.getWorld(worldName);
-        if (world == null) return null; // World might not be loaded yet
+        if (world == null) {
+            plugin.getLogger().warning("World '" + worldName + "' not found for arena spawn point!");
+            return null; // World might not be loaded yet or invalid
+        }
         
         double x = section.getDouble("x");
         double y = section.getDouble("y");
