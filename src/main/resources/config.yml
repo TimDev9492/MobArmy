@@ -4,7 +4,7 @@
 game:
   # Maximum number of mobs allowed in an arena session at once.
   # Prevents server lag if a player has collected hundreds of mobs.
-  max-active-mobs: 20
+  max-active-mobs: 32
   
   # Delay (in ticks) between spawning individual mobs in a wave.
   # 20 ticks = 1 second.
