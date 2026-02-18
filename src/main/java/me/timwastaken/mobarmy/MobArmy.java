@@ -11,7 +11,7 @@ public final class MobArmy extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveResource("config.yml", true);
+        saveDefaultConfig();
 
         // Plugin startup logic
         resourceManager = new PluginResourceManager(this);
