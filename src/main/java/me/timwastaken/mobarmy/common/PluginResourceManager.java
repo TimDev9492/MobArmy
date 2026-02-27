@@ -1,11 +1,15 @@
 package me.timwastaken.mobarmy.common;
 
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.command.CommandExecutor;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -16,19 +20,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
-public class PluginResourceManager {
+public class PluginResourceManager implements Listener {
     private final JavaPlugin plugin;
     private final List<Integer> taskIds;
     private final List<World> loadedWorlds;
+    private final Map<OptionalOnlinePlayer, String> playerListNames;
 
     public PluginResourceManager(JavaPlugin plugin) {
         this.plugin = plugin;
         this.taskIds = new ArrayList<>();
         this.loadedWorlds = new ArrayList<>();
+        this.playerListNames = new HashMap<>();
     }
     
     public World loadWorld(String name) {
@@ -118,5 +122,23 @@ public class PluginResourceManager {
     public void registerCommand(String commandName, CommandExecutor executor) {
         Optional.ofNullable(this.plugin.getCommand(commandName))
                 .ifPresent(command -> command.setExecutor(executor));
+    }
+
+    public void setPlayerListName(Player player, String name) {
+        OptionalOnlinePlayer p = OptionalOnlinePlayer.of(player);
+        playerListNames.put(p, name);
+        player.setPlayerListName(name);
+    }
+
+    public void resetPlayerListName() {
+        Bukkit.getOnlinePlayers().forEach(player -> player.setPlayerListName(player.getName()));
+    }
+
+    @EventHandler
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        OptionalOnlinePlayer p = OptionalOnlinePlayer.of(event.getPlayer());
+        String listName = playerListNames.get(p);
+        if (listName == null) return;
+        event.getPlayer().setPlayerListName(listName);
     }
 }

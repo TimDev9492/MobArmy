@@ -21,10 +21,12 @@ public final class MobArmy extends JavaPlugin {
         arenaWorldManager = new ArenaWorldManager(this, resourceManager);
         arenaWorldManager.loadWorlds();
         
-        gameManager = new me.timwastaken.mobarmy.game.GameManager(this);
+        gameManager = new me.timwastaken.mobarmy.game.GameManager(this, resourceManager);
         
         resourceManager.registerCommand("mobarmy", new me.timwastaken.mobarmy.commands.MobArmyCommand());
         resourceManager.registerCommand("team", new TeamCommand(this));
+
+        resourceManager.registerEventListener(resourceManager);
     }
 
     @Override
@@ -35,6 +37,7 @@ public final class MobArmy extends JavaPlugin {
         }
         resourceManager.unregisterTasks();
         resourceManager.unregisterEvents();
+        resourceManager.resetPlayerListName();
         
         // Unload worlds last
         resourceManager.unloadAllWorlds();

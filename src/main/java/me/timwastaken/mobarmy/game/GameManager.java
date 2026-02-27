@@ -2,6 +2,7 @@ package me.timwastaken.mobarmy.game;
 
 import me.timwastaken.mobarmy.MobArmy;
 import me.timwastaken.mobarmy.arena.ArenaManager;
+import me.timwastaken.mobarmy.common.PluginResourceManager;
 import me.timwastaken.mobarmy.phases.FightingPhase;
 import me.timwastaken.mobarmy.phases.GamePhase;
 import me.timwastaken.mobarmy.phases.KillingPhase;
@@ -18,13 +19,15 @@ public class GameManager {
     private final ArenaManager arenaManager;
     private GameState currentState;
     private GamePhase currentPhaseHandler;
+    private final PluginResourceManager resourceManager;
 
     // Team management
     private final List<Team> teams;
     private final Map<UUID, Team> playerTeamMap;
 
-    public GameManager(MobArmy plugin) {
+    public GameManager(MobArmy plugin, PluginResourceManager resourceManager) {
         this.plugin = plugin;
+        this.resourceManager = resourceManager;
         this.arenaManager = new ArenaManager(plugin);
         this.currentState = GameState.WAITING;
         this.teams = loadTeams();
@@ -42,6 +45,11 @@ public class GameManager {
         
         newTeam.addMember(playerUUID);
         playerTeamMap.put(playerUUID, newTeam);
+        
+        Player player = Bukkit.getPlayer(playerUUID);
+        if (player != null) {
+            updateTabList(player);
+        }
     }
     
     public void leaveTeam(UUID playerUUID) {
@@ -49,6 +57,20 @@ public class GameManager {
         if (oldTeam != null) {
             oldTeam.removeMember(playerUUID);
             playerTeamMap.remove(playerUUID);
+        }
+
+        Player player = Bukkit.getPlayer(playerUUID);
+        if (player != null) {
+            updateTabList(player);
+        }
+    }
+
+    public void updateTabList(Player player) {
+        Team team = playerTeamMap.get(player.getUniqueId());
+        if (team != null) {
+            resourceManager.setPlayerListName(player, team.getName() + ChatColor.RESET + ChatColor.DARK_GRAY + " | " + ChatColor.RESET + player.getName());
+        } else {
+            resourceManager.setPlayerListName(player, player.getName());
         }
     }
 
@@ -160,7 +182,7 @@ public class GameManager {
 
         ArrayList<Team> loadedTeams = new ArrayList<>();
         for (String teamTemplate : teamTemplates) {
-            loadedTeams.add(new Team(teamTemplate));
+            loadedTeams.add(new Team(ChatColor.translateAlternateColorCodes('&', teamTemplate)));
         }
         return loadedTeams;
     }
