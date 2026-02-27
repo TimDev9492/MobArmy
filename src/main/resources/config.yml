@@ -16,3 +16,24 @@ game:
 # The target world will be DELETED and recreated from the template on plugin load.
 template-worlds:
   "template_worlds/arena_base": "arena"
+
+# Team Configuration
+# List of possible team names/colors. Teams will be assigned in order.
+# Support for ChatColor codes using '&'.
+teams:
+  - "&0Black"
+  - "&1Dark Blue"
+  - "&2Dark Green"
+  - "&3Dark Aqua"
+  - "&4Dark Red"
+  - "&5Dark Purple"
+  - "&6Gold"
+  - "&7Gray"
+  - "&8Dark Gray"
+  - "&9Blue"
+  - "&aGreen"
+  - "&bAqua"
+  - "&cRed"
+  - "&dLight Purple"
+  - "&eYellow"
+  - "&fWhite"
