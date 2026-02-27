@@ -11,6 +11,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.util.Vector;
 
@@ -24,6 +25,7 @@ public class ArenaSession implements Listener {
     
     private final Queue<EntitySnapshot> currentArmyQueue;
     private final List<UUID> activeMobs;
+    private final Map<UUID, Player> mobTargets;
     private String currentOpponentName;
     private boolean isWaveActive;
     private boolean isFinished;
@@ -41,6 +43,7 @@ public class ArenaSession implements Listener {
         
         this.currentArmyQueue = new LinkedList<>();
         this.activeMobs = new ArrayList<>();
+        this.mobTargets = new HashMap<>();
         this.isWaveActive = false;
         this.isFinished = false;
         
@@ -130,6 +133,7 @@ public class ArenaSession implements Listener {
                 // Target random team member
                 if (living instanceof Mob mob) {
                     Player target = getRandomAliveMember();
+                    mobTargets.put(mob.getUniqueId(), target);
                     if (target != null) mob.setTarget(target);
                 }
             }
@@ -189,6 +193,7 @@ public class ArenaSession implements Listener {
     
     public void removeMob(UUID entityUUID) {
         activeMobs.remove(entityUUID);
+        mobTargets.remove(entityUUID);
     }
     
     public Arena getArena() {
@@ -203,12 +208,22 @@ public class ArenaSession implements Listener {
         if (event.getTarget() instanceof Player p) {
             if (!team.isMember(p.getUniqueId())) {
                 event.setCancelled(true);
-                // Retarget correct team member
-                Player validTarget = getRandomAliveMember();
-                if (validTarget != null) {
-                    event.setTarget(validTarget);
-                }
+                return;
             }
+            mobTargets.put(event.getEntity().getUniqueId(), p);
+        } else {
+            Player target = mobTargets.get(event.getEntity().getUniqueId());
+            if (target == null) return;
+            event.setTarget(target);
         }
+    }
+
+    @EventHandler
+    public void onEntityDamageByPlayer(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Mob mob)) return;
+        if (!activeMobs.contains(mob.getUniqueId())) return;
+        if (!(event.getDamager() instanceof Player damager)) return;
+        if (!team.isMember(damager.getUniqueId())) return;
+        mob.setTarget(damager);
     }
 }
