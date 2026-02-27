@@ -52,6 +52,8 @@ public class MobArmyCommand implements CommandExecutor {
         }
         
         int duration = 90;
+        int teamSize = 1;
+        
         if (args.length > 1) {
             try {
                 duration = Integer.parseInt(args[1]);
@@ -60,8 +62,16 @@ public class MobArmyCommand implements CommandExecutor {
             }
         }
         
-        gameManager.startGame(duration);
-        sender.sendMessage(ChatColor.GREEN + "Game started! Phase 1 will last " + duration + " minutes.");
+        if (args.length > 2) {
+            try {
+                teamSize = Integer.parseInt(args[2]);
+            } catch (NumberFormatException e) {
+                sender.sendMessage(ChatColor.RED + "Invalid team size. Using default 1 (Solo).");
+            }
+        }
+        
+        gameManager.startGame(duration, teamSize);
+        sender.sendMessage(ChatColor.GREEN + "Game started! Phase 1: " + duration + "m, Team Size: " + teamSize);
     }
 
     private void handleStop(CommandSender sender) {
@@ -108,4 +118,3 @@ public class MobArmyCommand implements CommandExecutor {
         gameManager.getArenaManager().saveArena(arena);
     }
 }
-

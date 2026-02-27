@@ -8,14 +8,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityTargetEvent;
-import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class KillingPhase extends GamePhase implements Listener {
@@ -70,7 +67,7 @@ public class KillingPhase extends GamePhase implements Listener {
             player.setLevel(0);
             player.setExp(0);
             
-            // Optional: Teleport to world spawn or spread players
+            // Teleport to world spawn or spread players
             if (world != null) {
                 player.teleport(world.getSpawnLocation());
             }
@@ -122,7 +119,7 @@ public class KillingPhase extends GamePhase implements Listener {
         // Ignore players killing players
         if (entity instanceof Player) return;
 
-        // Capture snapshot and store it
+        // Capture snapshot and store it for the TEAM
         gameManager.addMobSnapshot(killer.getUniqueId(), entity.createSnapshot());
     }
 }

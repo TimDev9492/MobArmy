@@ -6,41 +6,57 @@ import me.timwastaken.mobarmy.phases.FightingPhase;
 import me.timwastaken.mobarmy.phases.GamePhase;
 import me.timwastaken.mobarmy.phases.KillingPhase;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.EntitySnapshot;
+import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class GameManager {
     private final MobArmy plugin;
     private final ArenaManager arenaManager;
     private GameState currentState;
-    private final Map<UUID, List<EntitySnapshot>> collectedMobs;
     private GamePhase currentPhaseHandler;
+    
+    // Team management
+    private final List<Team> teams;
+    private final Map<UUID, Team> playerTeamMap;
 
     public GameManager(MobArmy plugin) {
         this.plugin = plugin;
         this.arenaManager = new ArenaManager(plugin);
         this.currentState = GameState.WAITING;
-        this.collectedMobs = new HashMap<>();
+        this.teams = new ArrayList<>();
+        this.playerTeamMap = new HashMap<>();
     }
 
-    public void startGame(int durationMinutes) {
+    public void startGame(int durationMinutes, int teamSize) {
         if (this.currentState != GameState.WAITING) {
             return;
         }
+
+        // Auto-assign teams before starting
+        assignTeams(teamSize);
+
+        if (teams.size() < 2) {
+            Bukkit.broadcastMessage(ChatColor.RED + "Not enough teams to start! Need at least 2 teams.");
+            teams.clear();
+            playerTeamMap.clear();
+            return;
+        }
+
         this.currentState = GameState.PHASE_1_KILLING;
         this.plugin.getLogger().info("Game started! Phase 1: Killing Phase.");
         
         this.currentPhaseHandler = new KillingPhase(this, durationMinutes);
         this.currentPhaseHandler.start();
+        
+        broadcastTeamInfo();
     }
     
     public void startGame() {
-        startGame(90); // Default to 90 minutes
+        startGame(90, 1); // Default to 90 minutes, solo teams
     }
 
     public void stopGame() {
@@ -52,7 +68,8 @@ public class GameManager {
             this.currentPhaseHandler = null;
         }
         
-        this.collectedMobs.clear();
+        this.teams.clear();
+        this.playerTeamMap.clear();
         this.currentState = GameState.WAITING;
     }
 
@@ -78,11 +95,14 @@ public class GameManager {
     }
 
     public void addMobSnapshot(UUID playerUUID, EntitySnapshot snapshot) {
-        this.collectedMobs.computeIfAbsent(playerUUID, k -> new ArrayList<>()).add(snapshot);
+        Team team = playerTeamMap.get(playerUUID);
+        if (team != null) {
+            team.addMob(snapshot);
+        }
     }
     
-    public List<EntitySnapshot> getCollectedMobs(UUID playerUUID) {
-        return this.collectedMobs.getOrDefault(playerUUID, new ArrayList<>());
+    public List<EntitySnapshot> getTeamCollectedMobs(Team team) {
+        return team != null ? team.getCollectedMobs() : new ArrayList<>();
     }
     
     public MobArmy getPlugin() {
@@ -91,5 +111,52 @@ public class GameManager {
 
     public ArenaManager getArenaManager() {
         return arenaManager;
+    }
+
+    public Team getTeam(UUID playerUUID) {
+        return playerTeamMap.get(playerUUID);
+    }
+
+    public List<Team> getTeams() {
+        return new ArrayList<>(teams);
+    }
+
+    private void assignTeams(int teamSize) {
+        teams.clear();
+        playerTeamMap.clear();
+        
+        List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
+        Collections.shuffle(players);
+        
+        int teamCount = (int) Math.ceil((double) players.size() / teamSize);
+        
+        for (int i = 0; i < teamCount; i++) {
+            String teamName = "Team " + (i + 1);
+            Team team = new Team(teamName);
+            teams.add(team);
+        }
+
+        for (int i = 0; i < players.size(); i++) {
+            Team team = teams.get(i % teamCount);
+            Player player = players.get(i);
+            team.addMember(player.getUniqueId());
+            playerTeamMap.put(player.getUniqueId(), team);
+        }
+        
+        // Remove empty teams just in case
+        teams.removeIf(t -> t.getMembers().isEmpty());
+    }
+
+    private void broadcastTeamInfo() {
+        Bukkit.broadcastMessage(ChatColor.GOLD + "=== TEAMS ASSIGNED ===");
+        for (Team team : teams) {
+            String members = team.getMembers().stream()
+                    .map(uuid -> {
+                        Player p = Bukkit.getPlayer(uuid);
+                        return (p != null) ? p.getName() : "Unknown";
+                    })
+                    .collect(Collectors.joining(", "));
+            Bukkit.broadcastMessage(ChatColor.YELLOW + team.getName() + ": " + ChatColor.WHITE + members);
+        }
     }
 }
