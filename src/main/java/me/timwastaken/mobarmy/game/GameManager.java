@@ -27,7 +27,7 @@ public class GameManager {
         this.plugin = plugin;
         this.arenaManager = new ArenaManager(plugin);
         this.currentState = GameState.WAITING;
-        this.teams = new ArrayList<>();
+        this.teams = loadTeams();
         this.playerTeamMap = new HashMap<>();
     }
 
@@ -36,8 +36,7 @@ public class GameManager {
             return;
         }
 
-        // Auto-assign teams before starting
-        assignTeams(teamSize);
+        teams.removeIf(team -> team.getMembers().isEmpty());
 
         if (teams.isEmpty()) {
             // Should theoretically only happen if 0 players online
@@ -128,30 +127,23 @@ public class GameManager {
         return new ArrayList<>(teams);
     }
 
-    private void assignTeams(int teamSize) {
-        teams.clear();
-        playerTeamMap.clear();
-
+    private List<Team> loadTeams() {
         List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
         if (players.isEmpty()) return;
 
         Collections.shuffle(players);
 
-        // Logic: Try to fill teams up to teamSize
-        // Example: 5 players, size 2 -> [2, 2, 1] (3 teams)
-        
-        Team currentTeam = null;
-        int teamCounter = 1;
-
-        for (Player p : players) {
-            if (currentTeam == null || currentTeam.getMembers().size() >= teamSize) {
-                currentTeam = new Team("Team " + teamCounter++);
-                teams.add(currentTeam);
-            }
-            
-            currentTeam.addMember(p.getUniqueId());
-            playerTeamMap.put(p.getUniqueId(), currentTeam);
+        // Load team templates from config
+        List<String> teamTemplates = plugin.getConfig().getStringList("teams");
+        if (teamTemplates.isEmpty()) {
+            // Fallback if config is broken
+            teamTemplates.add("&aTeam 1");
+            teamTemplates.add("&cTeam 2");
+            teamTemplates.add("&9Team 3");
+            teamTemplates.add("&eTeam 4");
         }
+
+        return teamTemplates.stream().map(Team::new).toList();
     }
 
     private void broadcastTeamInfo() {
