@@ -128,11 +128,6 @@ public class GameManager {
     }
 
     private List<Team> loadTeams() {
-        List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
-        if (players.isEmpty()) return;
-
-        Collections.shuffle(players);
-
         // Load team templates from config
         List<String> teamTemplates = plugin.getConfig().getStringList("teams");
         if (teamTemplates.isEmpty()) {
