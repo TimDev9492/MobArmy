@@ -18,7 +18,7 @@ public class GameManager {
     private final ArenaManager arenaManager;
     private GameState currentState;
     private GamePhase currentPhaseHandler;
-    
+
     // Team management
     private final List<Team> teams;
     private final Map<UUID, Team> playerTeamMap;
@@ -39,22 +39,29 @@ public class GameManager {
         // Auto-assign teams before starting
         assignTeams(teamSize);
 
+        if (teams.isEmpty()) {
+            // Should theoretically only happen if 0 players online
+            plugin.getLogger().warning("No players online to start game.");
+            return;
+        }
+
         if (teams.size() < 2) {
             Bukkit.broadcastMessage(ChatColor.RED + "Not enough teams to start! Need at least 2 teams.");
-            teams.clear();
-            playerTeamMap.clear();
-            return;
+            // We can decide to stop here or proceed. For testing, maybe proceed.
+            // But usually, a competition needs 2 sides.
+            // Let's allow 1 team for testing purposes but warn.
+            Bukkit.broadcastMessage(ChatColor.YELLOW + "Proceeding with single team for testing.");
         }
 
         this.currentState = GameState.PHASE_1_KILLING;
         this.plugin.getLogger().info("Game started! Phase 1: Killing Phase.");
-        
+
+        broadcastTeamInfo();
+
         this.currentPhaseHandler = new KillingPhase(this, durationMinutes);
         this.currentPhaseHandler.start();
-        
-        broadcastTeamInfo();
     }
-    
+
     public void startGame() {
         startGame(90, 1); // Default to 90 minutes, solo teams
     }
@@ -62,12 +69,12 @@ public class GameManager {
     public void stopGame() {
         this.currentState = GameState.ENDING;
         this.plugin.getLogger().info("Game stopped.");
-        
+
         if (this.currentPhaseHandler != null) {
             this.currentPhaseHandler.end();
             this.currentPhaseHandler = null;
         }
-        
+
         this.teams.clear();
         this.playerTeamMap.clear();
         this.currentState = GameState.WAITING;
@@ -81,10 +88,10 @@ public class GameManager {
         if (this.currentState == GameState.PHASE_1_KILLING) {
             this.currentState = GameState.PHASE_2_FIGHTING;
             this.plugin.getLogger().info("Phase 2 started! Fighting Phase.");
-            
+
             this.currentPhaseHandler = new FightingPhase(this);
             this.currentPhaseHandler.start();
-            
+
         } else if (this.currentState == GameState.PHASE_2_FIGHTING) {
             stopGame();
         }
@@ -100,11 +107,11 @@ public class GameManager {
             team.addMob(snapshot);
         }
     }
-    
+
     public List<EntitySnapshot> getTeamCollectedMobs(Team team) {
         return team != null ? team.getCollectedMobs() : new ArrayList<>();
     }
-    
+
     public MobArmy getPlugin() {
         return plugin;
     }
@@ -112,11 +119,11 @@ public class GameManager {
     public ArenaManager getArenaManager() {
         return arenaManager;
     }
-
+    
     public Team getTeam(UUID playerUUID) {
         return playerTeamMap.get(playerUUID);
     }
-
+    
     public List<Team> getTeams() {
         return new ArrayList<>(teams);
     }
@@ -124,27 +131,27 @@ public class GameManager {
     private void assignTeams(int teamSize) {
         teams.clear();
         playerTeamMap.clear();
-        
-        List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
-        Collections.shuffle(players);
-        
-        int teamCount = (int) Math.ceil((double) players.size() / teamSize);
-        
-        for (int i = 0; i < teamCount; i++) {
-            String teamName = "Team " + (i + 1);
-            Team team = new Team(teamName);
-            teams.add(team);
-        }
 
-        for (int i = 0; i < players.size(); i++) {
-            Team team = teams.get(i % teamCount);
-            Player player = players.get(i);
-            team.addMember(player.getUniqueId());
-            playerTeamMap.put(player.getUniqueId(), team);
-        }
+        List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
+        if (players.isEmpty()) return;
+
+        Collections.shuffle(players);
+
+        // Logic: Try to fill teams up to teamSize
+        // Example: 5 players, size 2 -> [2, 2, 1] (3 teams)
         
-        // Remove empty teams just in case
-        teams.removeIf(t -> t.getMembers().isEmpty());
+        Team currentTeam = null;
+        int teamCounter = 1;
+
+        for (Player p : players) {
+            if (currentTeam == null || currentTeam.getMembers().size() >= teamSize) {
+                currentTeam = new Team("Team " + teamCounter++);
+                teams.add(currentTeam);
+            }
+            
+            currentTeam.addMember(p.getUniqueId());
+            playerTeamMap.put(p.getUniqueId(), currentTeam);
+        }
     }
 
     private void broadcastTeamInfo() {
