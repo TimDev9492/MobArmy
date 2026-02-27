@@ -11,8 +11,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
-
 public class TeamCommand implements CommandExecutor {
 
     private final GameManager gameManager;
@@ -53,7 +51,7 @@ public class TeamCommand implements CommandExecutor {
         }
         
         for (Team team : gameManager.getTeams()) {
-            sender.sendMessage(ChatColor.GRAY + "- " + team.getDisplayName() +
+            sender.sendMessage(ChatColor.GRAY + "- " + team.getName() +
                 ChatColor.GRAY + " (" + team.getMembers().size() + " members)");
         }
     }
@@ -68,7 +66,7 @@ public class TeamCommand implements CommandExecutor {
         Player target;
 
         if (args.length > 2) {
-            if (!sender.hasPermission("mobarmy.admin")) {
+            if (!sender.hasPermission("mobarmy.player")) {
                 sender.sendMessage(ChatColor.RED + "No permission to add other players.");
                 return;
             }
@@ -91,41 +89,53 @@ public class TeamCommand implements CommandExecutor {
             return;
         }
         
-        // Remove from old team first
-        Team oldTeam = gameManager.getTeam(target.getUniqueId());
-        if (oldTeam != null) {
-            // Wait, Team class doesn't have removeMember yet! I need to add it.
-            // But since I can't edit Team.java here easily without checking, 
-            // I'll assume I need to add it or direct access.
-            // For now, let's assume I'll fix Team.java in the next step.
-        }
-
-        team.addMember(target.getUniqueId());
-        // Also update the map in GameManager?
-        // Ah, GameManager manages the map internally. I need a method in GameManager to switch teams.
-        // Direct manipulation might de-sync the map.
-        // It's better to implement `gameManager.joinTeam(player, team)`.
+        // Use GameManager to update map and team
+        gameManager.joinTeam(target.getUniqueId(), team);
         
-        // For now, I will just proceed with the command implementation and note that GameManager needs an update.
-        sender.sendMessage(ChatColor.GREEN + "Added " + target.getName() + " to " + team.getDisplayName());
+        sender.sendMessage(ChatColor.GREEN + "Added " + target.getName() + " to " + team.getName());
     }
 
     private void handleRemove(CommandSender sender, String[] args) {
-        // Similar logic to join, but removing
-        // ...
-        // Actually, "remove from team" usually means leaving a team.
-        // If the command is /team remove <team> <player>, it implies removing them from THAT specific team.
-        
         if (args.length < 2) {
              sender.sendMessage(ChatColor.RED + "Usage: /team remove <team_name> [player_name]");
              return;
         }
         
         String teamName = args[1];
-        // ... Logic ...
+        Player target;
+
+        if (args.length > 2) {
+             if (!sender.hasPermission("mobarmy.player")) {
+                 sender.sendMessage(ChatColor.RED + "No permission.");
+                 return;
+             }
+             target = Bukkit.getPlayer(args[2]);
+        } else {
+             if (!(sender instanceof Player)) {
+                 sender.sendMessage(ChatColor.RED + "Console must specify a player.");
+                 return;
+             }
+             target = (Player) sender;
+        }
         
-        // I will implement this fully once I have the GameManager support for manual team manipulation.
-        sender.sendMessage(ChatColor.RED + "Not implemented yet - waiting for GameManager update.");
+        if (target == null) {
+            sender.sendMessage(ChatColor.RED + "Player not found.");
+            return;
+        }
+
+        Team team = findTeam(teamName);
+        if (team == null) {
+            sender.sendMessage(ChatColor.RED + "Team not found.");
+            return;
+        }
+        
+        if (!team.isMember(target.getUniqueId())) {
+             sender.sendMessage(ChatColor.RED + target.getName() + " is not in that team.");
+             return;
+        }
+        
+        gameManager.leaveTeam(target.getUniqueId());
+        sender.sendMessage(ChatColor.GREEN + "Removed " + target.getName() + " from " + team.getName());
     }
     
     private Team findTeam(String name) {

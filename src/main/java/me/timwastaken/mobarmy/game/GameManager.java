@@ -30,6 +30,27 @@ public class GameManager {
         this.teams = loadTeams();
         this.playerTeamMap = new HashMap<>();
     }
+    
+    public void joinTeam(UUID playerUUID, Team newTeam) {
+        if (newTeam == null) return;
+        
+        // Leave old team if exists
+        Team oldTeam = playerTeamMap.get(playerUUID);
+        if (oldTeam != null) {
+            oldTeam.removeMember(playerUUID);
+        }
+        
+        newTeam.addMember(playerUUID);
+        playerTeamMap.put(playerUUID, newTeam);
+    }
+    
+    public void leaveTeam(UUID playerUUID) {
+        Team oldTeam = playerTeamMap.get(playerUUID);
+        if (oldTeam != null) {
+            oldTeam.removeMember(playerUUID);
+            playerTeamMap.remove(playerUUID);
+        }
+    }
 
     public void startGame(int durationMinutes, int teamSize) {
         if (this.currentState != GameState.WAITING) {
@@ -39,8 +60,7 @@ public class GameManager {
         teams.removeIf(team -> team.getMembers().isEmpty());
 
         if (teams.isEmpty()) {
-            // Should theoretically only happen if 0 players online
-            plugin.getLogger().warning("No players online to start game.");
+            plugin.getLogger().warning("No teams loaded!");
             return;
         }
 
@@ -148,6 +168,8 @@ public class GameManager {
     private void broadcastTeamInfo() {
         Bukkit.broadcastMessage(ChatColor.GOLD + "=== TEAMS ASSIGNED ===");
         for (Team team : teams) {
+            if (team.getMembers().isEmpty()) continue;
+            
             String members = team.getMembers().stream()
                     .map(uuid -> {
                         Player p = Bukkit.getPlayer(uuid);

@@ -1,6 +1,7 @@
 package me.timwastaken.mobarmy;
 
 import me.timwastaken.mobarmy.arena.ArenaWorldManager;
+import me.timwastaken.mobarmy.commands.TeamCommand;
 import me.timwastaken.mobarmy.common.PluginResourceManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -23,6 +24,7 @@ public final class MobArmy extends JavaPlugin {
         gameManager = new me.timwastaken.mobarmy.game.GameManager(this);
         
         resourceManager.registerCommand("mobarmy", new me.timwastaken.mobarmy.commands.MobArmyCommand());
+        resourceManager.registerCommand("team", new TeamCommand(this));
     }
 
     @Override

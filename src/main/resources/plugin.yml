@@ -22,3 +22,7 @@ commands:
     usage: /mobarmy <start|stop|setarena>
     permission: mobarmy.admin
     permission-message: You do not have permission to use this command.
+  team:
+    description: Manage MobArmy teams
+    usage: /team <list|join|remove>
+    permission: mobarmy.player
