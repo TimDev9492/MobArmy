@@ -28,6 +28,10 @@ public class Team {
             members.add(playerUUID);
         }
     }
+    
+    public void removeMember(UUID playerUUID) {
+        members.remove(playerUUID);
+    }
 
     public void addMob(EntitySnapshot snapshot) {
         collectedMobs.add(snapshot);

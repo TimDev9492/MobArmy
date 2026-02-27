@@ -138,7 +138,11 @@ public class GameManager {
             teamTemplates.add("&eTeam 4");
         }
 
-        return teamTemplates.stream().map(Team::new).toList();
+        ArrayList<Team> loadedTeams = new ArrayList<>();
+        for (String teamTemplate : teamTemplates) {
+            loadedTeams.add(new Team(teamTemplate));
+        }
+        return loadedTeams;
     }
 
     private void broadcastTeamInfo() {
